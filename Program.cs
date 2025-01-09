@@ -1,13 +1,56 @@
-using Avans.StatisticalRobot;
-using GyroscopeCompass.GyroscopeCompass;
-using Hardware.Touchpad;
-using Speaker;
-using Hardware.OLedDisplay;
+using System;
+using System.Threading;
+using System.Diagnostics;
+using System.Reflection;
+using System.Device.Gpio;
 using System.Device.I2c;
-class Program
+using Avans.StatisticalRobot;
+
+
+// display version and build timestamp
+FileVersionInfo vi = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location);
+FileInfo fileInfo = new System.IO.FileInfo(vi.FileName);
+DateTime createTime = fileInfo.CreationTime;
+Console.WriteLine($"SimpleRobot started (v{vi.FileVersion} @ {createTime}) ");
+// Robot.PlayNotes("g>g");
+
+// Create a boolean for toggling the yellow led on the Romi board
+bool blinkLedOn = true;
+
+// Create the WheeledRobot object and initialize it
+WheeledRobot robot = new WheeledRobot();
+await robot.Init();
+
+// Enter the main infinite processing loop
+while (true)
 {
-    static void Main(string[] args)
-    {
-        
-    }
+    robot.Update(); // Let robot perform its functions
+
+    // Blink yellow led on Romi board to show activity
+    blinkLedOn = !blinkLedOn;
+    Robot.LEDs(0, (byte)(blinkLedOn ? 255 : 0), 0);
+
+    Robot.Wait(200); // This wait time can be optimized for better response
 }
+
+// ButtonSensor buttonSensor = new ButtonSensor(6);
+// UltrasonicSensort ultrasonicSensort = new UltrasonicSensort(16);
+// TemperatureAndHumiditySensor temperatureAndHumiditySensor = new TemperatureAndHumiditySensor(18);
+
+// while (true)
+// {
+//     // Get temperature and humidity
+//     var (currentTemp, currentHumidity) = temperatureAndHumiditySensor.getCurrentMeasurement();
+
+//     if (!double.IsNaN(currentTemp) && !double.IsNaN(currentHumidity))
+//     {
+//         Console.WriteLine($"Temperature: {currentTemp}°C, Humidity: {currentHumidity}%");
+//     }
+//     else
+//     {
+//         Console.WriteLine("Failed to read temperature and humidity.");
+//     }
+
+//     // Ensure sufficient delay between readings
+//     Thread.Sleep(2000); // Minimum delay is 1-2 seconds for DHT11
+// }
