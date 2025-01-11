@@ -70,6 +70,7 @@ public class CommunicationSystem : IUpdatable
         Console.WriteLine($"DEBUG: Publishing distance measurement: topic={topicDistance}, msg={distance.ToString()}");
         await mqttClient.PublishMessage(distance.ToString(), topicDistance);
     }
+
     public async Task SendBatteryMeasurement(int bat)
     {
         Console.WriteLine($"DEBUG: Publishing battery measurement: topic={topicDistance}, msg={bat.ToString()}");
