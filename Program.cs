@@ -15,27 +15,53 @@ Console.WriteLine($"SimpleRobot started (v{vi.FileVersion} @ {createTime}) ");
 // Robot.PlayNotes("g>g");
 
 // Create a boolean for toggling the yellow led on the Romi board
-bool blinkLedOn = true;
+// bool blinkLedOn = true;
 
 // Create the WheeledRobot object and initialize it
-WheeledRobot robot = new WheeledRobot();
-await robot.Init();
+// WheeledRobot robot = new WheeledRobot();
+// await robot.Init();
 
 // Enter the main infinite processing loop
-while (true)
-{
-    robot.Update(); // Let robot perform its functions
+// while (true)
+// {
 
-    // Blink yellow led on Romi board to show activity
-    blinkLedOn = !blinkLedOn;
-    Robot.LEDs(0, (byte)(blinkLedOn ? 255 : 0), 0);
+// robot.Update(); // Let robot perform its functions
 
-    Robot.Wait(200); // This wait time can be optimized for better response
-}
+// Blink yellow led on Romi board to show activity
+// blinkLedOn = !blinkLedOn;
+// Robot.LEDs(0, (byte)(blinkLedOn ? 255 : 0), 0);
+
+// Robot.Wait(200); // This wait time can be optimized for better response
+// }
 
 // ButtonSensor buttonSensor = new ButtonSensor(6);
 // UltrasonicSensort ultrasonicSensort = new UltrasonicSensort(16);
-// TemperatureAndHumiditySensor temperatureAndHumiditySensor = new TemperatureAndHumiditySensor(18);
+TemperatureAndHumiditySensor temperatureAndHumiditySensor = new TemperatureAndHumiditySensor(12);
+DHT11 dht11 = new DHT11(12);
+
+int count = 0;
+
+while (true)
+{
+    int[] data = dht11.GetTemperatureAndHumidity();
+    while (data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 0 && data[4] == 0)
+    {
+        data = dht11.GetTemperatureAndHumidity();
+        foreach (var item in data)
+        {
+            Console.WriteLine(item);
+        }
+        count++;
+    }
+
+    Console.WriteLine($"Count: {count}");
+    count = 0;
+    Robot.Wait(500);
+}
+
+
+
+// Console.WriteLine($"Successfully read Temperature: {temperature}°C, Humidity: {humidity}%");
 
 // while (true)
 // {
@@ -52,5 +78,5 @@ while (true)
 //     }
 
 //     // Ensure sufficient delay between readings
-//     Thread.Sleep(2000); // Minimum delay is 1-2 seconds for DHT11
+//     Robot.Wait(2000); // Minimum delay is 1-2 seconds for DHT11
 // }

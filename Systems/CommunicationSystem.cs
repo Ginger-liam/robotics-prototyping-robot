@@ -1,17 +1,19 @@
-
 using Avans.StatisticalRobot.Interfaces;
 using SimpleMqtt;
 
 public class CommunicationSystem : IUpdatable
 {
     // Subscribe to this topic to receive commands
-    const string topicCommand = "avansict/ict1.2/lesdemo/command";
+    // const string topicCommand = "avansict/ict1.2/lesdemo/command";
 
     // Publish alert state on this topic
     const string topicAlert = "avansict/ict1.2/lesdemo/alert";
 
     // Publish distance measurements on this topic
     const string topicDistance = "avansict/ict1.2/lesdemo/distance";
+    const string topicBattery = "avansict/ict1.2/lesdemo/battery";
+
+    // TODO: implement topic for location, temperature and humidity
 
     private SimpleMqttClient mqttClient;
     private WheeledRobot robot; // Store a reference to this so we can call its methods
@@ -33,7 +35,7 @@ public class CommunicationSystem : IUpdatable
     /// <returns></returns>
     public async Task Init()
     {
-        await mqttClient.SubscribeToTopic(topicCommand);
+        await mqttClient.SubscribeToTopic("#");
     }
 
     /// <summary>
@@ -67,6 +69,11 @@ public class CommunicationSystem : IUpdatable
     {
         Console.WriteLine($"DEBUG: Publishing distance measurement: topic={topicDistance}, msg={distance.ToString()}");
         await mqttClient.PublishMessage(distance.ToString(), topicDistance);
+    }
+    public async Task SendBatteryMeasurement(int bat)
+    {
+        Console.WriteLine($"DEBUG: Publishing battery measurement: topic={topicDistance}, msg={bat.ToString()}");
+        await mqttClient.PublishMessage(bat.ToString(), topicBattery);
     }
 
     public void Update()
