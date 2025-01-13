@@ -12,6 +12,7 @@ public class WheeledRobot : IUpdatable
     private PeriodTimer sendMeasurementTimer = new PeriodTimer(10000);
 
     private DriveSystem driveSystem;
+    private NavigationSystem navigationSystem;
     private ObstacleDetectionSystem obstacleDetectionSystem;
     private AlertSystem alertSystem;
     private CommunicationSystem communicationSystem;
@@ -39,6 +40,7 @@ public class WheeledRobot : IUpdatable
         // Create the CommunicationSystem object and give it a reference to our
         // own object (this) so that it can call our method HandleMessage()
         communicationSystem = new CommunicationSystem(this);
+        navigationSystem = new NavigationSystem(obstacleDetectionSystem, alertSystem, driveSystem, communicationSystem);
     }
 
     /// <summary>
@@ -66,8 +68,11 @@ public class WheeledRobot : IUpdatable
     {
         switch (msg.Topic)
         {
-            case "getBatteryLevel":
+            case "avansict/ict1.2/lesdemo/getBatteryLevel":
                 sendBatteryLevel();
+                break;
+            case "avansict/ict1.2/lesdemo/toggleRobot":
+                alertSystem.EmergencyStop = !alertSystem.EmergencyStop;
                 break;
             default:
                 Console.WriteLine($"Incoming MQTT message on {msg.Topic}:{msg.Message}");
@@ -93,47 +98,13 @@ public class WheeledRobot : IUpdatable
         obstacleDetectionSystem.Update();
         driveSystem.Update();
         alertSystem.Update();
-        // communicationSystem.Update();
+        navigationSystem.Update();
 
         int distance = obstacleDetectionSystem.ObstacleDistance;
-
-        // if (sendMeasurementTimer.Check())
-        // {
-        //     await communicationSystem.SendDistanceMeasurement(distance);
-        //     Console.WriteLine($"DEBUG: Distance {distance} cm");
-        // }
-
-        // Handle obstacle detection and influence on speed
-
-
-        // Deal with any emergency stop conditions, such as
-        // a nearby obstacle or the emergency button being pressed
-        if ((distance < 5 && !stopped) || alertSystem.EmergencyStop)
+        if (sendMeasurementTimer.Check())
         {
-            stopped = true;
-            driveSystem.EmergencyStop();
-            alertSystem.AlertOn($"Emergency stop\nDistance {distance} cm");
-            await communicationSystem.SendAlertState("On");
-        }
-        else if (distance >= 7 && stopped)
-        {
-            stopped = false;
-            alertSystem.AlertOff();
-            await communicationSystem.SendAlertState("Off");
-        }
-
-        // Determine the target speed based on the distance to the nearest obstacle
-        if (distance >= 5 && distance < 15)
-        {
-            driveSystem.TargetSpeed = 0.1;
-        }
-        else if (distance >= 15 && distance < 40)
-        {
-            driveSystem.TargetSpeed = 0.2;
-        }
-        else if (distance >= 40)
-        {
-            driveSystem.TargetSpeed = 0.4;
+            await communicationSystem.SendDistanceMeasurement(distance);
+            Console.WriteLine($"DEBUG: Distance {distance} cm");
         }
 
         Console.WriteLine($"DEBUG: Target speed {driveSystem.TargetSpeed}");

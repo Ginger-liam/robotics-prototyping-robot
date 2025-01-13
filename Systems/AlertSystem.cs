@@ -32,7 +32,7 @@ public class AlertSystem : IUpdatable
     {
         display.SetText(message);
         alertLed.SetOn();
-        Robot.PlayNotes("fd");
+        // Robot.PlayNotes("fd");
     }
 
     /// <summary>
@@ -42,7 +42,16 @@ public class AlertSystem : IUpdatable
     {
         display.SetText(""); // Clear display
         alertLed.SetOff();
-        Robot.PlayNotes("f>c");
+        try
+        {
+
+            Robot.PlayNotes("f>c");
+        }
+        catch (System.Exception ex)
+        {
+
+            Console.WriteLine(ex);
+        }
     }
 
     /// <summary>
@@ -55,13 +64,12 @@ public class AlertSystem : IUpdatable
         {
             Console.WriteLine("DEBUG: Emergency stop button pressed");
             emergencyButtonWasPressed = true;
-            EmergencyStop = true;
+            EmergencyStop = !EmergencyStop; // Toggle the emergency stop state
         }
         else if (emergencyButton.GetState() == "Released" && emergencyButtonWasPressed)
         {
             Console.WriteLine("DEBUG: Emergency stop button released");
             emergencyButtonWasPressed = false;
-            EmergencyStop = false;
         }
     }
 }

@@ -86,21 +86,93 @@ public class DriveSystem : IUpdatable
     }
 
     /// <summary>
+    /// Makes the robot perform a 90-degree turn.
+    /// </summary>
+    /// <param name="direction">"left" for a left turn, "right" for a right turn</param>
+    /// <param name="turnSpeed">The speed for turning, between 0.0 and 1.0</param>
+    /// <param name="duration">The time in milliseconds for the turn (calibrated for 90 degrees)</param>
+    public void Turn90Degrees(string direction, double turnSpeed = 0.3, int duration = 400)
+    {
+        // Console.WriteLine($"DEBUG: Turn90Degrees called with direction {direction}, turnSpeed {turnSpeed}, duration {duration}");
+        // Validate turnSpeed
+        if (turnSpeed < 0.0 || turnSpeed > 1.0)
+        {
+            Console.WriteLine("Invalid turn speed. It must be between 0.0 and 1.0.");
+            return;
+        }
+
+        // Ensure the robot is active
+        if (!DriveActive)
+        {
+            Console.WriteLine("Drive system is inactive. Cannot perform turn.");
+            return;
+        }
+
+        try
+        {
+            short leftMotorSpeed = 0;
+            short rightMotorSpeed = 0;
+
+            if (direction.ToLower() == "left")
+            {
+                // Left turn: left motor reverse, right motor forward
+                leftMotorSpeed = ToRobotSpeedValue(-turnSpeed);
+                rightMotorSpeed = ToRobotSpeedValue(turnSpeed);
+            }
+            else if (direction.ToLower() == "right")
+            {
+                // Right turn: left motor forward, right motor reverse
+                leftMotorSpeed = ToRobotSpeedValue(turnSpeed);
+                rightMotorSpeed = ToRobotSpeedValue(-turnSpeed);
+            }
+            else
+            {
+                Console.WriteLine("Invalid direction. Use 'left' or 'right'.");
+                return;
+            }
+
+            // Set motor speeds for the turn
+            Robot.Motors(leftMotorSpeed, rightMotorSpeed);
+
+            // Wait for the specified duration
+            System.Threading.Thread.Sleep(duration);
+
+            // Stop the motors after the turn
+            Robot.Motors(0, 0);
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine($"I2C communication error during turn: {ex.Message}");
+            // Handle the error, e.g., retry, log, or set a safe state
+        }
+    }
+
+
+    /// <summary>
     /// Sends the actual speed to both robot motors
     /// Note: we can currently only drive in a straight line (sort of)
     ///       because we have only one speed value and no turning information
     /// </summary>
     private void ControlRobotMotorSpeeds()
     {
-        if (DriveActive)
+        try
         {
-            // Set both motor speeds to the same value
-            // because we only have one speed value
-            Robot.Motors(
-                ToRobotSpeedValue(actualSpeed),
-                ToRobotSpeedValue(actualSpeed)
-            );
+            if (DriveActive)
+            {
+                // Set both motor speeds to the same value
+                // because we only have one speed value
+                Robot.Motors(
+                    ToRobotSpeedValue(actualSpeed),
+                    ToRobotSpeedValue(actualSpeed)
+                );
+            }
         }
+        catch (IOException ex)
+        {
+            Console.WriteLine($"I2C communication error: {ex.Message}");
+            // Handle the error, e.g., retry, log, or set a safe state
+        }
+
     }
 
     /// <summary>
@@ -108,7 +180,6 @@ public class DriveSystem : IUpdatable
     /// </summary>
     public void EmergencyStop()
     {
-        1
         targetSpeed = 0.0;
         actualSpeed = 0.0;
         ControlRobotMotorSpeeds();
@@ -147,7 +218,7 @@ public class DriveSystem : IUpdatable
             }
         }
 
-        Console.WriteLine($"DEBUG: Target speed {targetSpeed}, actual speed {actualSpeed}");
+        // Console.WriteLine($"DEBUG: Target speed {targetSpeed}, actual speed {actualSpeed}");
 
         // Send the new speed to the robot
         ControlRobotMotorSpeeds();
