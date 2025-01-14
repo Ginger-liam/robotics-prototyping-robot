@@ -72,13 +72,16 @@ public class WheeledRobot : IUpdatable
                 sendBatteryLevel();
                 break;
             case "avansict/ict1.2/lesdemo/toggleRobot":
-                alertSystem.EmergencyStop = !alertSystem.EmergencyStop;
+
+                // alertSystem.EmergencyStop = !alertSystem.EmergencyStop;
+                alertSystem.EmergencyStop = msg.Message == "On" ? false : true;
+                // Console.WriteLine("DEBUG: ToggleRobot message received");
                 break;
             default:
                 Console.WriteLine($"Incoming MQTT message on {msg.Topic}:{msg.Message}");
                 break;
         }
-        Console.WriteLine($"Message received (topic:msg) = {msg.Topic}");
+        Console.WriteLine($"Message received (topic:msg) = {msg.Topic}:{msg.Message}");
     }
 
     private void sendBatteryLevel()
