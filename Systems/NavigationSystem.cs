@@ -6,31 +6,27 @@ public class NavigationSystem : IUpdatable
     private bool stopped = false;
     private bool firstRun = true;
     private bool previousAlertState = false;
-
     private ObstacleDetectionSystem obstacleDetectionSystem;
     private AlertSystem alertSystem;
     private DriveSystem driveSystem;
     private CommunicationSystem communicationSystem;
 
+    private int turnState = 0; // Tracks the robot's turn sequence
+    private bool turnLeft = true; // Alternates the initial turn direction
+
     public NavigationSystem(ObstacleDetectionSystem obstacleDetectionSystem, AlertSystem alertSystem, DriveSystem driveSystem, CommunicationSystem communicationSystem)
     {
-        // Store the reference to the ObstacleDetectionSystem object
         this.obstacleDetectionSystem = obstacleDetectionSystem;
-        // Store the reference to the AlertSystem object
         this.alertSystem = alertSystem;
-        // Store the reference to the DriveSystem object
         this.driveSystem = driveSystem;
-        // Store the reference to the CommunicationSystem object
         this.communicationSystem = communicationSystem;
     }
 
     public void Update()
     {
-
-        // Deal with any emergency stop conditions, such as
-        // a nearby obstacle or the emergency button being pressed
         if (!firstRun)
         {
+            // Emergency stop handling
             if (alertSystem.EmergencyStop)
             {
                 stopped = true;
@@ -44,7 +40,7 @@ public class NavigationSystem : IUpdatable
             }
             else if (obstacleDetectionSystem.ObstacleDistance < 5 && !stopped)
             {
-                driveSystem.Turn90Degrees("left");
+                HandleObstacle();
             }
             else if (obstacleDetectionSystem.ObstacleDistance >= 7 && stopped)
             {
@@ -62,19 +58,64 @@ public class NavigationSystem : IUpdatable
             firstRun = false;
         }
 
-
-        // Determine the target speed based on the distance to the nearest obstacle
+        // Adjust target speed based on obstacle distance
         if (obstacleDetectionSystem.ObstacleDistance >= 5 && obstacleDetectionSystem.ObstacleDistance < 15)
         {
-            driveSystem.TargetSpeed = 0.1;
+            driveSystem.TargetSpeed = 0.15;
         }
         else if (obstacleDetectionSystem.ObstacleDistance >= 15 && obstacleDetectionSystem.ObstacleDistance < 40)
         {
-            driveSystem.TargetSpeed = 0.2;
+            driveSystem.TargetSpeed = 0.15;
         }
         else if (obstacleDetectionSystem.ObstacleDistance >= 40)
         {
-            driveSystem.TargetSpeed = 0.4;
+            driveSystem.TargetSpeed = 0.3;
+        }
+    }
+
+    private void HandleObstacle()
+    {
+        switch (turnState)
+        {
+            case 0: // Initial turn
+                if (turnLeft)
+                {
+                    Console.WriteLine("Turning left");
+                    driveSystem.Turn90Degrees("left");
+                }
+                else
+                {
+                    Console.WriteLine("Turning right");
+                    driveSystem.Turn90Degrees("right");
+                }
+                turnState = 1;
+                break;
+
+            case 1: // Move forward after first turn
+                driveSystem.MoveForward(0.2, 1000);// Adjust distance as needed
+                turnState = 2;
+                break;
+
+            case 2: // Complete 180-degree turn
+                if (turnLeft)
+                {
+                    Console.WriteLine("Turning left");
+                    driveSystem.Turn90Degrees("left");
+                }
+                else
+                {
+                    Console.WriteLine("Turning right");
+                    driveSystem.Turn90Degrees("right");
+                }
+                turnLeft = !turnLeft; // Alternate direction for next obstacle
+                turnState = 3;
+                break;
+
+            case 3: // Move forward after completing the turn
+                Console.WriteLine("moving forward");
+                driveSystem.MoveForward(0.2, 500);// Adjust distance as needed
+                turnState = 0; // Reset state
+                break;
         }
     }
 }

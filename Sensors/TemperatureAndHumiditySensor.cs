@@ -1,7 +1,7 @@
 using Avans.StatisticalRobot;
 using RoboticsPrototyping.Robot.Interfaces;
 
-public class TemperatureAndHumiditySensor : ISensor<(double Temperature, double Humidity)>
+public class TemperatureAndHumiditySensor : ISensor<double[]>
 {
   private DHT11 _temperatureAndHumidity;
 
@@ -14,26 +14,42 @@ public class TemperatureAndHumiditySensor : ISensor<(double Temperature, double 
     _temperatureAndHumidity = new DHT11(pin);
   }
 
-  public (double Temperature, double Humidity) getCurrentMeasurement()
+  public double[] getCurrentMeasurement()
   {
-    int[] data = _temperatureAndHumidity.GetTemperatureAndHumidity();
+    int[] data;
+    int retryCount = 0;
 
-    foreach (var item in data)
+    // Retry until a valid measurement is found
+    do
     {
-      Console.WriteLine(item);
-    }
+      data = _temperatureAndHumidity.GetTemperatureAndHumidity();
 
+      foreach (var item in data)
+      {
+        Console.WriteLine(item);
+      }
+
+      // Count retries
+      retryCount++;
+      if (retryCount > 1)
+      {
+        Console.WriteLine($"Retrying... Attempt: {retryCount}");
+      }
+
+      // Add a small delay to avoid overloading the sensor
+      Robot.Wait(100);
+
+    } while (data[0] == 0 && data[1] == 0 && data[2] == 0 && data[3] == 0 && data[4] == 0);
+
+    // Calculate the humidity and temperature
     double humidity = data[0] + (data[1] / 10.0);
     double temperature = data[2] + (data[3] / 10.0);
 
-    // Check if values are non-zero
-    if (humidity > 0 || temperature > 0)
-    {
-      _lastValidHumidity = humidity;
-      _lastValidTemperature = temperature;
-    }
+    // Store the last valid values
+    _lastValidHumidity = humidity;
+    _lastValidTemperature = temperature;
 
-    // Return the last valid values
-    return (_lastValidTemperature, _lastValidHumidity);
+    // Return the valid measurement
+    return [_lastValidTemperature, _lastValidHumidity];
   }
 }

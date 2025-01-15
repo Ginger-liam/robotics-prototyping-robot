@@ -19,6 +19,7 @@ public class WheeledRobot : IUpdatable
     private Led alertLed;
     private Button emergencyStopButton;
     private LCD16x2 lcd;
+    private TemperatureAndHumiditySensor temperatureAndHumiditySensor;
     private bool stopped = false;
 
     public WheeledRobot()
@@ -33,6 +34,7 @@ public class WheeledRobot : IUpdatable
         alertLed = new Led(AlertLedPinNumber);
         emergencyStopButton = new Button(EmergencyStopButtonPinNumber);
         lcd = new LCD16x2(LcdAddress);
+        temperatureAndHumiditySensor = new TemperatureAndHumiditySensor(12);
 
         // Pass references to the Led, the Button and the LCD16x2 to our new AlertSystem object
         alertSystem = new AlertSystem(alertLed, emergencyStopButton, lcd);
@@ -72,10 +74,7 @@ public class WheeledRobot : IUpdatable
                 sendBatteryLevel();
                 break;
             case "avansict/ict1.2/lesdemo/toggleRobot":
-
-                // alertSystem.EmergencyStop = !alertSystem.EmergencyStop;
                 alertSystem.EmergencyStop = msg.Message == "On" ? false : true;
-                // Console.WriteLine("DEBUG: ToggleRobot message received");
                 break;
             default:
                 Console.WriteLine($"Incoming MQTT message on {msg.Topic}:{msg.Message}");
@@ -106,8 +105,14 @@ public class WheeledRobot : IUpdatable
         int distance = obstacleDetectionSystem.ObstacleDistance;
         if (sendMeasurementTimer.Check())
         {
+            Console.WriteLine("TIMER TRIGGERED");
             await communicationSystem.SendDistanceMeasurement(distance);
             Console.WriteLine($"DEBUG: Distance {distance} cm");
+
+            // Read temperature and humidity
+            double[] temperatureAndHumidity = temperatureAndHumiditySensor.getCurrentMeasurement();
+            Console.WriteLine($"DEBUG: Temperature {temperatureAndHumidity[0]}°C, Humidity {temperatureAndHumidity[1]}%");
+            await communicationSystem.SendTemperatureAndHumidityMeasurement(temperatureAndHumidity[0], temperatureAndHumidity[1]);
         }
 
         Console.WriteLine($"DEBUG: Target speed {driveSystem.TargetSpeed}");

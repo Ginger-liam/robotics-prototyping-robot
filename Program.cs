@@ -12,7 +12,7 @@ FileVersionInfo vi = FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembl
 FileInfo fileInfo = new System.IO.FileInfo(vi.FileName);
 DateTime createTime = fileInfo.CreationTime;
 Console.WriteLine($"SimpleRobot started (v{vi.FileVersion} @ {createTime}) ");
-Robot.PlayNotes("g>g");
+// Robot.PlayNotes("g>g");
 
 // Create a boolean for toggling the yellow led on the Romi board
 bool blinkLedOn = true;

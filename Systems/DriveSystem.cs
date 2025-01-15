@@ -91,7 +91,7 @@ public class DriveSystem : IUpdatable
     /// <param name="direction">"left" for a left turn, "right" for a right turn</param>
     /// <param name="turnSpeed">The speed for turning, between 0.0 and 1.0</param>
     /// <param name="duration">The time in milliseconds for the turn (calibrated for 90 degrees)</param>
-    public void Turn90Degrees(string direction, double turnSpeed = 0.3, int duration = 400)
+    public void Turn90Degrees(string direction, double turnSpeed = 0.3, int duration = 800)
     {
         // Console.WriteLine($"DEBUG: Turn90Degrees called with direction {direction}, turnSpeed {turnSpeed}, duration {duration}");
         // Validate turnSpeed
@@ -147,6 +147,49 @@ public class DriveSystem : IUpdatable
         }
     }
 
+    /// <summary>
+    /// Makes the robot move forward for a specified duration.
+    /// </summary>
+    /// <param name="speed">The speed for moving forward, between 0.0 and 1.0</param>
+    /// <param name="duration">The time in milliseconds to move forward</param>
+    public void MoveForward(double speed = 0.5, int duration = 1000)
+    {
+        // Validate speed
+        if (speed < 0.0 || speed > 1.0)
+        {
+            Console.WriteLine("Invalid speed. It must be between 0.0 and 1.0.");
+            return;
+        }
+
+        // Ensure the robot is active
+        if (!DriveActive)
+        {
+            Console.WriteLine("Drive system is inactive. Cannot move forward.");
+            return;
+        }
+
+        try
+        {
+            // Calculate motor speeds for forward motion
+            short motorSpeed = ToRobotSpeedValue(speed);
+
+            // Set both motors to move forward
+            Robot.Motors(motorSpeed, motorSpeed);
+
+            // Wait for the specified duration
+            System.Threading.Thread.Sleep(duration);
+
+            // Stop the motors after moving forward
+            Robot.Motors(0, 0);
+        }
+        catch (IOException ex)
+        {
+            Console.WriteLine($"I2C communication error during forward motion: {ex.Message}");
+            // Handle the error, e.g., retry, log, or set a safe state
+        }
+    }
+
+
 
     /// <summary>
     /// Sends the actual speed to both robot motors
@@ -162,7 +205,7 @@ public class DriveSystem : IUpdatable
                 // Set both motor speeds to the same value
                 // because we only have one speed value
                 Robot.Motors(
-                    ToRobotSpeedValue(actualSpeed),
+                    ToRobotSpeedValue(actualSpeed + 0.01),
                     ToRobotSpeedValue(actualSpeed)
                 );
             }

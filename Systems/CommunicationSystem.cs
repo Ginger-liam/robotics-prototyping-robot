@@ -12,6 +12,8 @@ public class CommunicationSystem : IUpdatable
     // Publish distance measurements on this topic
     const string topicDistance = "avansict/ict1.2/lesdemo/distance";
     const string topicBattery = "avansict/ict1.2/lesdemo/battery";
+    const string topicTemp = "avansict/ict1.2/lesdemo/temp";
+    const string topicHumidity = "avansict/ict1.2/lesdemo/humidity";
 
     // TODO: implement topic for location, temperature and humidity
 
@@ -75,6 +77,12 @@ public class CommunicationSystem : IUpdatable
     {
         Console.WriteLine($"DEBUG: Publishing battery measurement: topic={topicDistance}, msg={bat.ToString()}");
         await mqttClient.PublishMessage(bat.ToString(), topicBattery);
+    }
+    public async Task SendTemperatureAndHumidityMeasurement(double humidity, double temperature)
+    {
+        // Console.WriteLine($"DEBUG: Publishing battery measurement: topic={topicDistance}, msg={bat.ToString()}");
+        await mqttClient.PublishMessage(humidity.ToString(), topicHumidity);
+        await mqttClient.PublishMessage(temperature.ToString(), topicTemp);
     }
 
     public void Update()
