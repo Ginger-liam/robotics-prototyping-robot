@@ -5,6 +5,7 @@ public class NavigationSystem : IUpdatable
 {
     private bool stopped = false;
     private bool firstRun = true;
+    private bool secondRun = false;
     private bool previousAlertState = false;
     private ObstacleDetectionSystem obstacleDetectionSystem;
     private AlertSystem alertSystem;
@@ -59,6 +60,7 @@ public class NavigationSystem : IUpdatable
         else
         {
             firstRun = false;
+            secondRun = true;
         }
 
         // Adjust target speed based on obstacle distance
@@ -79,6 +81,11 @@ public class NavigationSystem : IUpdatable
 
     private void HandleObstacle()
     {
+        if (secondRun)
+        {
+            secondRun = false;
+            return;
+        }
         if (turnState < 2)
         {
             Console.WriteLine("Turning left");
