@@ -11,7 +11,7 @@ public class AlertSystem : IUpdatable
     /// <summary>
     /// True if emergency stop button is pressed, false if it is not pressed
     /// </summary>
-    public bool EmergencyStop { get; set; }
+    public bool EmergencyStop { get; set; } = true;
 
     public AlertSystem(Led led, Button button, LCD16x2 lcd)
     {
