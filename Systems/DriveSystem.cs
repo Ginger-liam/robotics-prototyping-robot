@@ -91,7 +91,7 @@ public class DriveSystem : IUpdatable
     /// <param name="direction">"left" for a left turn, "right" for a right turn</param>
     /// <param name="turnSpeed">The speed for turning, between 0.0 and 1.0</param>
     /// <param name="duration">The time in milliseconds for the turn (calibrated for 90 degrees)</param>
-    public void Turn90Degrees(string direction, double turnSpeed = 0.3, int duration = 800)
+    public void Turn90Degrees(string direction, double turnSpeed = 0.3, int duration = 700)
     {
         // Console.WriteLine($"DEBUG: Turn90Degrees called with direction {direction}, turnSpeed {turnSpeed}, duration {duration}");
         // Validate turnSpeed
@@ -177,7 +177,7 @@ public class DriveSystem : IUpdatable
             Robot.Motors(motorSpeed, motorSpeed);
 
             // Wait for the specified duration
-            System.Threading.Thread.Sleep(duration);
+            // System.Threading.Thread.Sleep(duration);
 
             // Stop the motors after moving forward
             Robot.Motors(0, 0);
@@ -188,8 +188,6 @@ public class DriveSystem : IUpdatable
             // Handle the error, e.g., retry, log, or set a safe state
         }
     }
-
-
 
     /// <summary>
     /// Sends the actual speed to both robot motors
@@ -205,7 +203,7 @@ public class DriveSystem : IUpdatable
                 // Set both motor speeds to the same value
                 // because we only have one speed value
                 Robot.Motors(
-                    ToRobotSpeedValue(actualSpeed + 0.01),
+                    ToRobotSpeedValue(actualSpeed),
                     ToRobotSpeedValue(actualSpeed)
                 );
             }

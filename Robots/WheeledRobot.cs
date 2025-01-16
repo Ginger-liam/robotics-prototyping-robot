@@ -105,7 +105,6 @@ public class WheeledRobot : IUpdatable
         int distance = obstacleDetectionSystem.ObstacleDistance;
         if (sendMeasurementTimer.Check())
         {
-            Console.WriteLine("TIMER TRIGGERED");
             await communicationSystem.SendDistanceMeasurement(distance);
             Console.WriteLine($"DEBUG: Distance {distance} cm");
 

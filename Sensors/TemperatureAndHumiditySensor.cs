@@ -24,17 +24,17 @@ public class TemperatureAndHumiditySensor : ISensor<double[]>
     {
       data = _temperatureAndHumidity.GetTemperatureAndHumidity();
 
-      foreach (var item in data)
-      {
-        Console.WriteLine(item);
-      }
+      // foreach (var item in data)
+      // {
+      //   Console.WriteLine(item);
+      // }
 
       // Count retries
       retryCount++;
-      if (retryCount > 1)
-      {
-        Console.WriteLine($"Retrying... Attempt: {retryCount}");
-      }
+      // if (retryCount > 1)
+      // {
+      //   Console.WriteLine($"Retrying... Attempt: {retryCount}");
+      // }
 
       // Add a small delay to avoid overloading the sensor
       Robot.Wait(100);

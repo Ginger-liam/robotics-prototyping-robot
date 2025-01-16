@@ -12,7 +12,7 @@ public class NavigationSystem : IUpdatable
     private CommunicationSystem communicationSystem;
 
     private int turnState = 0; // Tracks the robot's turn sequence
-    private bool turnLeft = true; // Alternates the initial turn direction
+    // private bool turnLeft = true; // Alternates the initial turn direction
 
     public NavigationSystem(ObstacleDetectionSystem obstacleDetectionSystem, AlertSystem alertSystem, DriveSystem driveSystem, CommunicationSystem communicationSystem)
     {
@@ -40,10 +40,13 @@ public class NavigationSystem : IUpdatable
             }
             else if (obstacleDetectionSystem.ObstacleDistance < 5 && !stopped)
             {
+                // driveSystem.Turn90Degrees("left");
                 HandleObstacle();
+                stopped = true;
             }
             else if (obstacleDetectionSystem.ObstacleDistance >= 7 && stopped)
             {
+                Console.WriteLine("Moving forward");
                 stopped = false;
                 if (previousAlertState)
                 {
@@ -73,49 +76,25 @@ public class NavigationSystem : IUpdatable
         }
     }
 
+
     private void HandleObstacle()
     {
-        switch (turnState)
+        if (turnState < 2)
         {
-            case 0: // Initial turn
-                if (turnLeft)
-                {
-                    Console.WriteLine("Turning left");
-                    driveSystem.Turn90Degrees("left");
-                }
-                else
-                {
-                    Console.WriteLine("Turning right");
-                    driveSystem.Turn90Degrees("right");
-                }
-                turnState = 1;
-                break;
+            Console.WriteLine("Turning left");
+            driveSystem.Turn90Degrees("left");
+            turnState++;
+        }
+        else if (turnState < 4)
+        {
+            Console.WriteLine("Turning right");
+            driveSystem.Turn90Degrees("right");
+            turnState++;
+        }
 
-            case 1: // Move forward after first turn
-                driveSystem.MoveForward(0.2, 1000);// Adjust distance as needed
-                turnState = 2;
-                break;
-
-            case 2: // Complete 180-degree turn
-                if (turnLeft)
-                {
-                    Console.WriteLine("Turning left");
-                    driveSystem.Turn90Degrees("left");
-                }
-                else
-                {
-                    Console.WriteLine("Turning right");
-                    driveSystem.Turn90Degrees("right");
-                }
-                turnLeft = !turnLeft; // Alternate direction for next obstacle
-                turnState = 3;
-                break;
-
-            case 3: // Move forward after completing the turn
-                Console.WriteLine("moving forward");
-                driveSystem.MoveForward(0.2, 500);// Adjust distance as needed
-                turnState = 0; // Reset state
-                break;
+        if (turnState >= 4)
+        {
+            turnState = 0; // Reset the turn sequence
         }
     }
 }
